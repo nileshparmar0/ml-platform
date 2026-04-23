@@ -1,0 +1,147 @@
+{
+  "uid": "ctr-serving",
+  "title": "News CTR Serving",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "10s",
+  "time": {"from": "now-15m", "to": "now"},
+  "timezone": "",
+  "tags": ["ml-platform", "ctr"],
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Loaded variants",
+      "id": 1,
+      "gridPos": {"h": 4, "w": 8, "x": 0, "y": 0},
+      "targets": [
+        {
+          "expr": "ctr_model_info == 1",
+          "legendFormat": "{{variant}} v{{model_version}}",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {"values": false, "calcs": ["lastNotNull"], "fields": ""},
+        "textMode": "value_and_name",
+        "colorMode": "value"
+      },
+      "fieldConfig": {"defaults": {"mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}}}
+    },
+    {
+      "type": "timeseries",
+      "title": "A/B assignment rate",
+      "id": 2,
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 0},
+      "targets": [
+        {
+          "expr": "sum by (variant) (rate(ctr_ab_assignments_total[1m]))",
+          "legendFormat": "{{variant}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "reqps", "custom": {"drawStyle": "line", "fillOpacity": 10}}}
+    },
+    {
+      "type": "stat",
+      "title": "Total predictions scored",
+      "id": 3,
+      "gridPos": {"h": 4, "w": 8, "x": 16, "y": 0},
+      "targets": [
+        {
+          "expr": "sum by (variant) (ctr_predictions_scored_total)",
+          "legendFormat": "{{variant}}",
+          "refId": "A"
+        }
+      ],
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "value", "textMode": "value_and_name"}
+    },
+    {
+      "type": "timeseries",
+      "title": "Request rate by variant & status",
+      "id": 4,
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 4},
+      "targets": [
+        {
+          "expr": "sum by (variant, status) (rate(ctr_requests_total[1m]))",
+          "legendFormat": "{{variant}} / {{status}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "reqps", "custom": {"drawStyle": "line", "fillOpacity": 10}}}
+    },
+    {
+      "type": "timeseries",
+      "title": "Latency p95 by variant (s)",
+      "id": 5,
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 4},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (variant, le) (rate(ctr_request_latency_seconds_bucket[1m])))",
+          "legendFormat": "p95 {{variant}}",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (variant, le) (rate(ctr_request_latency_seconds_bucket[1m])))",
+          "legendFormat": "p99 {{variant}}",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "s", "custom": {"drawStyle": "line", "fillOpacity": 5}}}
+    },
+    {
+      "type": "timeseries",
+      "title": "Predicted CTR mean by variant",
+      "id": 6,
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+      "targets": [
+        {
+          "expr": "sum by (variant) (rate(ctr_prediction_score_sum[5m])) / sum by (variant) (rate(ctr_prediction_score_count[5m]))",
+          "legendFormat": "{{variant}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "percentunit", "custom": {"drawStyle": "line", "fillOpacity": 10}}}
+    },
+    {
+      "type": "timeseries",
+      "title": "Drift — PSI (reference vs live predictions)",
+      "id": 7,
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+      "targets": [
+        {
+          "expr": "ctr_drift_psi",
+          "legendFormat": "{{variant}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {"drawStyle": "line", "fillOpacity": 10},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 0.1},
+              {"color": "red", "value": 0.25}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Feature lookup misses",
+      "id": 8,
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 20},
+      "targets": [
+        {
+          "expr": "sum by (kind) (rate(ctr_feature_lookup_misses_total[1m]))",
+          "legendFormat": "{{kind}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "ops", "custom": {"drawStyle": "line", "fillOpacity": 10}}}
+    }
+  ]
+}

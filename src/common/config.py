@@ -1,0 +1,35 @@
+import os
+
+MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000")
+MLFLOW_EXPERIMENT = os.getenv("MLFLOW_EXPERIMENT", "news_ctr")
+
+REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
+
+MODEL_NAME = os.getenv("MODEL_NAME", "news_ctr")
+MODEL_STAGE = os.getenv("MODEL_STAGE", "Production")
+
+MODEL_NAME_CHAMPION = os.getenv("MODEL_NAME_CHAMPION", "news_ctr_champion")
+MODEL_NAME_CHALLENGER = os.getenv("MODEL_NAME_CHALLENGER", "news_ctr_challenger")
+AB_SPLIT_PCT = int(os.getenv("AB_SPLIT_PCT", "50"))
+DRIFT_WINDOW = int(os.getenv("DRIFT_WINDOW", "1000"))
+DRIFT_REFRESH_EVERY = int(os.getenv("DRIFT_REFRESH_EVERY", "50"))
+
+VARIANT_CHAMPION = "champion"
+VARIANT_CHALLENGER = "challenger"
+VARIANTS = (VARIANT_CHAMPION, VARIANT_CHALLENGER)
+VARIANT_MODEL_NAME = {
+    VARIANT_CHAMPION: MODEL_NAME_CHAMPION,
+    VARIANT_CHALLENGER: MODEL_NAME_CHALLENGER,
+}
+
+DATA_DIR = os.getenv("DATA_DIR", "/app/data")
+RAW_DATA_DIR = os.path.join(DATA_DIR, "raw")
+
+N_USERS = 10_000
+N_ARTICLES = 5_000
+N_IMPRESSIONS = 200_000
+N_CATEGORIES = 10
+N_COUNTRIES = 10
+N_DEVICES = 3
+N_AGE_BUCKETS = 5

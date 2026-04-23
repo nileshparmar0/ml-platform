@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Data — don't commit generated datasets or model artifacts
+data/raw/*.parquet
+mlflow/artifacts/
+mlflow/*.db
+
+# Airflow runtime
+airflow/logs/
+airflow/plugins/__pycache__/
+
+# Docker / env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Screenshots placeholder (keep docs/ dir tracked if you add images later)
